@@ -1,13 +1,12 @@
-import { Head } from "fresh/runtime";
 import {
   type Signal,
   signal,
   useSignal,
   useSignalEffect,
 } from "@preact/signals";
-import { Button } from "../components/Button.tsx";
-import { JSX } from "preact/jsx-runtime";
 import { useRef } from "preact/hooks";
+import type { JSX } from "preact/jsx-runtime";
+import { Button } from "../components/Button.tsx";
 
 interface Props {
   action: string;
@@ -16,7 +15,7 @@ interface Props {
 
 declare global {
   var initMap: () => void; // google API callback
-  // deno-lint-ignore no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: untyped google Maps global
   var google: any; // google API object
 }
 
@@ -39,17 +38,27 @@ export default function Locator({ action, gmapsKey }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
 
   useSignalEffect(() => {
+    if (typeof document === "undefined") return;
+    if (document.getElementById("gmaps-script")) return;
+    const s = document.createElement("script");
+    s.id = "gmaps-script";
+    s.async = true;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${gmapsKey}&libraries=places&callback=initMap&loading=async`;
+    document.head.appendChild(s);
+  });
+
+  useSignalEffect(() => {
     if (!mapsReady.value) return; // reactive: re-runs when Maps finishes loading
     const container = containerRef.current;
-    const PlaceAutocompleteElement = globalThis.google?.maps?.places
-      ?.PlaceAutocompleteElement;
+    const PlaceAutocompleteElement =
+      globalThis.google?.maps?.places?.PlaceAutocompleteElement;
     if (!container || !PlaceAutocompleteElement) return;
 
-    // deno-lint-ignore no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: untyped google Maps constructor
     const el: HTMLElement = new (PlaceAutocompleteElement as any)();
 
     const handleSelect = async (e: Event) => {
-      // deno-lint-ignore no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: untyped google Maps event
       const place = (e as any).placePrediction.toPlace();
       await place.fetchFields({ fields: ["location"] });
       lat.value = place.location.lat().toString();
@@ -95,19 +104,11 @@ export default function Locator({ action, gmapsKey }: Props) {
   }
 
   function onInput(s: Signal): JSX.GenericEventHandler<HTMLInputElement> {
-    return (e) => s.value = e.currentTarget.value;
+    return (e) => (s.value = e.currentTarget.value);
   }
 
   return (
     <form ref={formRef} action={action} method="GET" onSubmit={searchSubmit}>
-      <Head>
-        <script
-          key="gmaps"
-          async
-          src={`https://maps.googleapis.com/maps/api/js?key=${gmapsKey}&libraries=places&callback=initMap&loading=async`}
-        />
-        <script>{"window.initMap=function(){};"}</script>
-      </Head>
       <input type="hidden" name="lat" value={lat} onInput={onInput(lat)} />
       <input type="hidden" name="lon" value={lon} onInput={onInput(lon)} />
       <Button type="button" onClick={useMyLocation} disabled={loading}>
@@ -119,9 +120,7 @@ export default function Locator({ action, gmapsKey }: Props) {
       <Button type="submit" disabled={loading}>
         🔎 Search
       </Button>
-      <div>
-        {loading.value && <span>Requesting location...</span>}
-      </div>
+      <div>{loading.value && <span>Requesting location...</span>}</div>
     </form>
   );
 }

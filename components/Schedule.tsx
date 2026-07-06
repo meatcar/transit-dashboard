@@ -1,5 +1,5 @@
 import * as DateFns from "date-fns";
-import { ScheduleItem } from "../transit-api-client/schema/models/ScheduleItem.ts";
+import type { ScheduleItem } from "../transit-api-client/schema";
 
 interface ScheduleProps {
   schedule: ScheduleItem;
@@ -12,9 +12,7 @@ export function Schedule({ schedule }: ScheduleProps) {
 
   return (
     <span className="schedule">
-      <span className="ts">
-        ⊟{time(schedule.scheduled_departure_time)}
-      </span>
+      <span className="ts">⊟{time(schedule.scheduled_departure_time)}</span>
       {schedule.is_real_time && (
         <span className="ts live">◉{time(schedule.departure_time)}</span>
       )}

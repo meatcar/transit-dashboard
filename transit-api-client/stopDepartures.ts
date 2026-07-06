@@ -1,7 +1,6 @@
-import { fetchAPI } from "./api.ts";
 import type { CacheResult } from "./api.ts";
-import type { GlobalStopId } from "./schema/models/GlobalStopId.ts";
-import type { Route } from "./schema/models/Route.ts";
+import { fetchAPI } from "./api.ts";
+import type { GlobalStopId, Route } from "./schema";
 
 export const SOFT_TTL = 5 * 60; // 5 minutes
 export const HARD_TTL = 60 * 60; // 60 minutes
@@ -22,10 +21,12 @@ export async function stopDepartures(
     params,
   );
 
-  if (result.state === "unavailable") {
+  if (result.state === "unavailable" || !result.response) {
     return { ...result, route_departures: [] };
   }
 
-  const data = await result.response!.json() as { route_departures: Route[] };
+  const data = (await result.response.json()) as {
+    route_departures: Route[];
+  };
   return { ...result, route_departures: data.route_departures };
 }

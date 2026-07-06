@@ -1,5 +1,4 @@
-import { Itinerary } from "../transit-api-client/schema/models/Itinerary.ts";
-import { Route } from "../transit-api-client/schema/models/Route.ts";
+import type { Itinerary, Route } from "../transit-api-client/schema";
 
 interface RouteLabelProps {
   route: Route;

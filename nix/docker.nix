@@ -39,6 +39,7 @@
     initDirs = pkgs.writeShellScriptBin "initDirs" ''
       mkdir -p "$TS_STATE_DIR"
       mkdir -p $(dirname "$TS_SOCKET")
+      mkdir -p /data/cache
     '';
 
     dockerEntrypoint = pkgs.writeShellScriptBin "entrypoint" ''
@@ -78,8 +79,9 @@
           "TS_AUTHKEY=CHANGEME"
           "TS_STATE_DIR=/var/lib/tailscale"
           "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+          "CACHE_DIRECTORY=/data/cache"
         ];
-        WorkingDir = "/app";
+        WorkingDir = "${app}/app";
         Entrypoint = ["sh" "-c"];
         Cmd = ["/bin/entrypoint"];
       };

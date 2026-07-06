@@ -4,6 +4,8 @@
   inputs = {
     flake-parts.url = "github:hercules-ci/flake-parts";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    bun2nix.url = "github:nix-community/bun2nix";
+    bun2nix.inputs.nixpkgs.follows = "nixpkgs";
     nix2container.url = "github:nlewo/nix2container";
   };
 
@@ -29,10 +31,10 @@
         {
           devShells.default = pkgs.mkShell {
             inherit (self'.packages.default) name;
-            buildInputs = [ pkgs.deno ];
-            shellHook = ''
-              deno task
-            '';
+            buildInputs = with pkgs; [
+              bun
+              biome
+            ];
           };
           packages.default = self'.packages.transit-dashboard;
         };

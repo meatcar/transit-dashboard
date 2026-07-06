@@ -2,14 +2,12 @@ import { type Signal, useSignal, useSignalEffect } from "@preact/signals";
 import type { JSX } from "preact/jsx-runtime";
 
 type child = JSX.Element | string | null;
-type ToggleProps =
-  & {
-    children: child | child[];
-  }
-  & (
-    | { show: Signal<boolean>; hide?: never }
-    | { show?: never; hide: Signal<boolean> }
-  );
+type ToggleProps = {
+  children: child | child[];
+} & (
+  | { show: Signal<boolean>; hide?: never }
+  | { show?: never; hide: Signal<boolean> }
+);
 export default function Toggle(props: ToggleProps) {
   const { children } = props;
 
@@ -23,9 +21,8 @@ export default function Toggle(props: ToggleProps) {
     }
   });
 
-  const toggle: Signal<boolean> = typeof props.show !== "undefined"
-    ? props.show
-    : internalToggle;
+  const toggle: Signal<boolean> =
+    typeof props.show !== "undefined" ? props.show : internalToggle;
 
   const onClick = (e: MouseEvent) => {
     if ((e.target as HTMLElement).classList.contains("toggle-control")) {
@@ -34,6 +31,8 @@ export default function Toggle(props: ToggleProps) {
   };
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: click is delegated to nested .toggle-control children, not this wrapper
+    // biome-ignore lint/a11y/useKeyWithClickEvents: wrapper only delegates clicks; keyboard access belongs to the nested control
     <span
       class="toggle"
       onClick={onClick}

@@ -1,5 +1,5 @@
 import type { ComponentProps } from "preact";
-import { IS_BROWSER } from "fresh/runtime";
+import { IS_BROWSER } from "../lib/is-browser.ts";
 
 export function Button(props: ComponentProps<"button">) {
   return (

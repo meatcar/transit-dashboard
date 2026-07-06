@@ -1,0 +1,29 @@
+{
+  "name": "transit-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch & bun --watch server.tsx",
+    "build": "vite build",
+    "start": "bun server.tsx",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "check": "biome check .",
+    "fmt": "biome format --write .",
+    "gen-schema": "openapi-ts"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.9.2",
+    "date-fns": "^4.4.0",
+    "hono": "^4.12.27",
+    "preact": "^10.29.4",
+    "preact-render-to-string": "^6.7.0"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "^0.99.0",
+    "@types/bun": "^1.3.14",
+    "typescript": "^6.0.3",
+    "vite": "^8.1.3"
+  }
+}

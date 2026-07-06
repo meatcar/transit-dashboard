@@ -18,8 +18,9 @@
 .env.production.local
 .env.local
 
-# Fresh build directory
+# build output
 _fresh/
+/dist
 
 # databases
 cache/

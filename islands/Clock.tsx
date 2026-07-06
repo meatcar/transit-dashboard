@@ -1,6 +1,6 @@
 import { useSignal, useSignalEffect } from "@preact/signals";
 import { getHours, getMilliseconds, getMinutes, getSeconds } from "date-fns";
-import { IS_BROWSER } from "fresh/runtime";
+import { IS_BROWSER } from "../lib/is-browser.ts";
 
 export default function Clock() {
   const now = Date.now();
@@ -14,8 +14,8 @@ export default function Clock() {
   };
 
   const oneMinute = 60 * 1000;
-  const nextMinute = oneMinute -
-    (getSeconds(now) * 1000 + getMilliseconds(now));
+  const nextMinute =
+    oneMinute - (getSeconds(now) * 1000 + getMilliseconds(now));
 
   // schedule a tick each minute, starting aligned to the next minute boundary
   useSignalEffect(() => {

@@ -90,9 +90,7 @@
             "description": "Internal server error causing no result"
           }
         },
-        "tags": [
-          "Public transport"
-        ]
+        "tags": ["Public transport"]
       },
       "parameters": []
     },
@@ -167,9 +165,7 @@
             "description": "Invalid global stop ID or no result could be found"
           }
         },
-        "tags": [
-          "Public transport"
-        ]
+        "tags": ["Public transport"]
       },
       "parameters": []
     },
@@ -312,12 +308,7 @@
                   "properties": {
                     "plan": {
                       "type": "object",
-                      "required": [
-                        "date",
-                        "from",
-                        "itineraries",
-                        "to"
-                      ],
+                      "required": ["date", "from", "itineraries", "to"],
                       "properties": {
                         "date": {
                           "type": "number",
@@ -326,12 +317,7 @@
                         },
                         "from": {
                           "type": "object",
-                          "required": [
-                            "lat",
-                            "lon",
-                            "name",
-                            "vertexType"
-                          ],
+                          "required": ["lat", "lon", "name", "vertexType"],
                           "properties": {
                             "lat": {
                               "type": "number",
@@ -454,11 +440,7 @@
                                           "$ref": "#/components/schemas/VertexType"
                                         }
                                       },
-                                      "required": [
-                                        "lat",
-                                        "lon",
-                                        "vertexType"
-                                      ]
+                                      "required": ["lat", "lon", "vertexType"]
                                     },
                                     "headsign": {
                                       "type": "string",
@@ -534,10 +516,7 @@
                                           "description": "A Polyline. The format is specified in <https://developers.google.com/maps/documentation/utilities/polylinealgorithm>"
                                         }
                                       },
-                                      "required": [
-                                        "length",
-                                        "points"
-                                      ]
+                                      "required": ["length", "points"]
                                     },
                                     "mode": {
                                       "type": "string",
@@ -638,11 +617,7 @@
                                           "$ref": "#/components/schemas/VertexType"
                                         }
                                       },
-                                      "required": [
-                                        "lat",
-                                        "lon",
-                                        "vertexType"
-                                      ]
+                                      "required": ["lat", "lon", "vertexType"]
                                     },
                                     "transitLeg": {
                                       "type": "boolean",
@@ -727,12 +702,7 @@
                         },
                         "to": {
                           "type": "object",
-                          "required": [
-                            "lat",
-                            "lon",
-                            "name",
-                            "vertexType"
-                          ],
+                          "required": ["lat", "lon", "name", "vertexType"],
                           "properties": {
                             "lat": {
                               "type": "number",
@@ -803,19 +773,13 @@
                       }
                     }
                   },
-                  "required": [
-                    "plan",
-                    "transfers"
-                  ]
+                  "required": ["plan", "transfers"]
                 }
               }
             }
           }
         },
-        "tags": [
-          "Public transport",
-          "Shared mobility"
-        ]
+        "tags": ["Public transport", "Shared mobility"]
       }
     },
     "/map_layers/placemarks": {
@@ -876,9 +840,7 @@
         },
         "operationId": "getPlacemarks",
         "summary": "Get a list of placemarks",
-        "tags": [
-          "Shared mobility"
-        ],
+        "tags": ["Shared mobility"],
         "description": "Returns placemarks for a location. Placemarks include bikeshare system docks, scooters and other shared systems. "
       },
       "x-last-modified": 1614306198911,
@@ -887,9 +849,7 @@
     "/public/available_networks": {
       "get": {
         "summary": "Get a list of available networks",
-        "tags": [
-          "Public transport"
-        ],
+        "tags": ["Public transport"],
         "responses": {
           "200": {
             "description": "OK",
@@ -934,9 +894,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "networks"
-                  ]
+                  "required": ["networks"]
                 }
               }
             }
@@ -980,9 +938,7 @@
     "/map_layers/available_networks": {
       "get": {
         "summary": "Get a list of available sharing system networks",
-        "tags": [
-          "Shared mobility"
-        ],
+        "tags": ["Shared mobility"],
         "responses": {
           "200": {
             "description": "OK",
@@ -1030,9 +986,7 @@
       "get": {
         "description": "Get detailed information like shape and itineraries for a route",
         "summary": "Get detail for a route",
-        "tags": [
-          "Public transport"
-        ],
+        "tags": ["Public transport"],
         "responses": {
           "200": {
             "description": "OK",
@@ -6026,10 +5980,7 @@
                       "$ref": "#/components/schemas/Route"
                     }
                   },
-                  "required": [
-                    "itineraries",
-                    "route"
-                  ]
+                  "required": ["itineraries", "route"]
                 }
               }
             }
@@ -6067,9 +6018,7 @@
     "/public/routes_for_network": {
       "get": {
         "summary": "Routes for a given network",
-        "tags": [
-          "Public transport"
-        ],
+        "tags": ["Public transport"],
         "responses": {
           "200": {
             "description": "OK",
@@ -6130,9 +6079,7 @@
     "/public/stops_for_network": {
       "get": {
         "summary": "Stops for a given network",
-        "tags": [
-          "Public transport"
-        ],
+        "tags": ["Public transport"],
         "responses": {
           "200": {
             "description": "OK",
@@ -6194,9 +6141,7 @@
     "/public/latest_update_for_network": {
       "get": {
         "summary": "Latest data update for network",
-        "tags": [
-          "Public transport"
-        ],
+        "tags": ["Public transport"],
         "responses": {
           "200": {
             "description": "OK",
@@ -6253,9 +6198,7 @@
     "/public/search_stops": {
       "get": {
         "summary": "Find transit stops by search term",
-        "tags": [
-          "Public transport"
-        ],
+        "tags": ["Public transport"],
         "responses": {
           "200": {
             "description": "OK",
@@ -6376,9 +6319,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "results"
-                  ]
+                  "required": ["results"]
                 }
               }
             }
@@ -6436,9 +6377,7 @@
     "/v3/public/trip_details": {
       "get": {
         "summary": "Get details for a trip.",
-        "tags": [
-          "Public transport"
-        ],
+        "tags": ["Public transport"],
         "responses": {
           "200": {
             "description": "OK",
@@ -6926,17 +6865,11 @@
                             "$ref": "#/components/schemas/Stop"
                           }
                         },
-                        "required": [
-                          "departure_time"
-                        ]
+                        "required": ["departure_time"]
                       }
                     }
                   },
-                  "required": [
-                    "route",
-                    "rt_trip_id",
-                    "schedule_items"
-                  ]
+                  "required": ["route", "rt_trip_id", "schedule_items"]
                 },
                 "examples": {
                   "example-1": {
@@ -7000,12 +6933,7 @@
   "components": {
     "schemas": {
       "VehicleType": {
-        "enum": [
-          "electric-scooter",
-          "scooter",
-          "bike",
-          "electric-bike"
-        ],
+        "enum": ["electric-scooter", "scooter", "bike", "electric-bike"],
         "type": "string"
       },
       "FloatingPlacemark": {
@@ -7108,9 +7036,7 @@
             "format": "double"
           },
           "type": {
-            "enum": [
-              "station"
-            ]
+            "enum": ["station"]
           }
         }
       },
@@ -7167,11 +7093,7 @@
           "wheelchair_boarding": {
             "type": "integer",
             "description": "`wheelchair_boarding` of the stop, from the [GTFS](https://github.com/google/transit/blob/master/gtfs/spec/en/reference.md#stopstxt)",
-            "enum": [
-              0,
-              1,
-              2
-            ],
+            "enum": [0, 1, 2],
             "example": 1
           }
         },
@@ -7218,11 +7140,7 @@
           },
           "wheelchair_accessible": {
             "type": "integer",
-            "enum": [
-              0,
-              1,
-              2
-            ],
+            "enum": [0, 1, 2],
             "description": "`wheelchair_accessible` of the corresponding trip, from the [GTFS](https://github.com/google/transit/blob/master/gtfs/spec/en/reference.md#tripstxt)",
             "example": 1
           },
@@ -7269,11 +7187,7 @@
             "description": "Branch code for that itinerary. Branch are short string associated with an itinerary that represent version of the route. Ex : The 55 bus has 'A' and 'B' variant. If no branch are present, an empty string is provided. "
           }
         },
-        "required": [
-          "direction_id",
-          "headsign",
-          "schedule_items"
-        ]
+        "required": ["direction_id", "headsign", "schedule_items"]
       },
       "Route": {
         "type": "object",
@@ -7397,10 +7311,7 @@
       "VertexType": {
         "title": "VertexType",
         "type": "string",
-        "enum": [
-          "TRANSIT",
-          "NORMAL"
-        ],
+        "enum": ["TRANSIT", "NORMAL"],
         "description": "TRANSIT if the point is a public transit stop, NORMAL if it is any other kind of waypoint"
       },
       "ItineraryDetail": {
@@ -8764,11 +8675,7 @@
             "description": "Set to True if there are any departure in the next 24h. "
           }
         },
-        "required": [
-          "direction_id",
-          "headsign",
-          "stops"
-        ]
+        "required": ["direction_id", "headsign", "stops"]
       },
       "DirectionId": {
         "title": "DirectionId",
@@ -8837,11 +8744,7 @@
         "required": false,
         "schema": {
           "type": "string",
-          "enum": [
-            "PickupAllowedOnly",
-            "DropoffAllowedOnly",
-            "Everything"
-          ]
+          "enum": ["PickupAllowedOnly", "DropoffAllowedOnly", "Everything"]
         },
         "description": "For routable stops, futher filter based on whether a rider can embark or disembark at this stop.  \n* `PickupAllowedOnly`: Riders can board at this stop on at least one trip. \n* `DropoffAllowedOnly`: Riders can exit at this stop on at least one trip. \n* `Everything`: All stops.  \n\nFor further reference, see the [GTFS pickup_type and drop_off_type fields](https://developers.google.com/transit/gtfs/reference#stop_timestxt).'\n"
       },

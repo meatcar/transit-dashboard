@@ -1,9 +1,9 @@
-import * as cache from "./cache.ts";
 import type { CacheResult } from "./cache.ts";
+import * as cache from "./cache.ts";
 
 export type { CacheResult };
 
-const API_KEY = Deno.env.get("TRANSIT_API_KEY") ?? "";
+const API_KEY = process.env.TRANSIT_API_KEY ?? "";
 
 export function init() {
   cache.init();
@@ -27,7 +27,9 @@ export async function fetchAPI(
 
   const trimmed = path.replace(/^\//, "");
   const url = new URL(`https://external.transitapp.com/v3/${trimmed}`);
-  searchParams.forEach((value, key) => url.searchParams.set(key, value));
+  searchParams.forEach((value, key) => {
+    url.searchParams.set(key, value);
+  });
 
   return await cache.cacheFetch(url, softTtl, hardTtl, { ...req, headers });
 }

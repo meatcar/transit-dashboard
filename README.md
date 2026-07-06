@@ -23,10 +23,13 @@ Transit API. It is in no way affiliated with the Transit App/team.
 
    ```
    nix develop
-   deno task start
+   bun install
+   bun dev
    ```
 
-   This will watch the project directory and restart as necessary.
+   This will watch the project directory and restart as necessary. Other
+   available tasks: `bun test` (run tests), `bun run build` (build the client
+   bundle), `bun start` (run the server).
 
 ## Deployment
 
@@ -61,7 +64,7 @@ docker run \
     --env-file .env \
     -v /dev/net/tun:/dev/net/tun \
     -v ./tailscale:/var/lib/tailscale \
-    -v ./cache:/app/cache \
+    -v ./cache:/data/cache \
     --cap-add NET_ADMIN \
     --cap-add SYS_MODULE \
     --hostname transit-dashboard \

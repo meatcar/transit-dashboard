@@ -24,12 +24,10 @@ export function FreshnessNote({ state, ageSeconds }: FreshnessProps) {
   }
 
   // stale
-  const updatedAt = ageSeconds !== null
-    ? DateFns.format(
-      new Date(Date.now() - ageSeconds * 1000),
-      "HH:mm",
-    )
-    : "?";
+  const updatedAt =
+    ageSeconds !== null
+      ? DateFns.format(new Date(Date.now() - ageSeconds * 1000), "HH:mm")
+      : "?";
 
   return <span className="freshness stale">updated {updatedAt}</span>;
 }

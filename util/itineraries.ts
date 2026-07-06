@@ -1,7 +1,9 @@
-import type { GlobalStopId } from "../transit-api-client/schema/models/GlobalStopId.ts";
-import type { DirectionId } from "../transit-api-client/schema/models/DirectionId.ts";
-import type { Itinerary } from "../transit-api-client/schema/models/Itinerary.ts";
-import type { Route } from "../transit-api-client/schema/models/Route.ts";
+import type {
+  DirectionId,
+  GlobalStopId,
+  Itinerary,
+  Route,
+} from "../transit-api-client/schema";
 
 export type ItineraryId = `${GlobalStopId}|${DirectionId}`;
 export type HiddenItineraries = Record<ItineraryId, true>;

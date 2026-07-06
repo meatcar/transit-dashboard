@@ -1,69 +1,57 @@
-{
+{inputs, ...}: {
   perSystem = {
     pkgs,
-    lib,
+    system,
     ...
   }: let
     name = "transit-dashboard";
-    inherit (pkgs) deno jq;
-    inherit (pkgs.stdenv.hostPlatform.node) platform arch;
-
-    denoDeps = pkgs.stdenvNoCC.mkDerivation {
-      name = "${name}-deno-deps";
-      src = lib.fileset.toSource {
-        root = ./..;
-        fileset = lib.fileset.unions [
-          ../deno.json
-          ../deno.lock
-          (lib.fileset.fileFilter (f: f.hasExt "ts" || f.hasExt "tsx") ./..)
-        ];
-      };
-      nativeBuildInputs = [deno jq];
-      buildPhase = ''
-        export DENO_DIR="$TMPDIR/deno_dir"
-        bash ${./vendor-deno-deps.sh} ${platform} ${arch}
-      '';
-      installPhase = ''
-        mkdir $out
-        cp -r vendor node_modules $out/
-      '';
-      dontFixup = true;
-      outputHashMode = "recursive";
-      # NOTE: npm deps differ per platform. Update all after deno.lock or import changes.
-      outputHash =
-        {
-          linux-x64 = "sha256-BHvp0aDSD8i05W2siyoFXC7azuxaDW3EkeQKEy4JHJc=";
-          linux-arm64 = "sha256-1Bs6mxI1b4JyzlLcvb2HRaCpCEc1q6u24p9MFAUy4ZU=";
-          darwin-arm64 = "sha256-HIJLRZ6+QAfyDFb6aSa9beNYvpvt6qrKrnUMV/RSPl4=";
-        }
-        ."${platform}-${arch}";
-    };
+    bun2nix = inputs.bun2nix.packages.${system}.default;
   in {
-    packages.${name} = pkgs.stdenvNoCC.mkDerivation {
+    packages.${name} = pkgs.stdenv.mkDerivation {
+      # Explicit `name` (rather than relying on pname+version) so downstream
+      # consumers (docker.nix, devShell) can keep using `${app}/bin/${name}`.
       inherit name;
+      pname = name;
       version = "0.1.0";
+
       src = ./..;
-      nativeBuildInputs = [deno jq];
 
-      configurePhase = ''
-        cp -r ${denoDeps}/{vendor,node_modules} .
-        chmod -R u+w vendor node_modules
-        jq '.vendor = true | .nodeModulesDir = "manual"' deno.json > deno.json.tmp
-        mv deno.json.tmp deno.json
-      '';
+      nativeBuildInputs = [bun2nix.hook];
 
+      bunDeps = bun2nix.fetchBunDeps {
+        bunNix = ../bun.nix;
+      };
+
+      # vite build -> dist/client (with manifest.json), read by server.tsx at runtime.
       buildPhase = ''
-        export DENO_DIR="$TMPDIR/deno_dir"
-        mkdir -p cache
-        deno task build
+        runHook preBuild
+        bun run build
+        runHook postBuild
       '';
 
       installPhase = ''
+        runHook preInstall
+
         mkdir -p $out/app $out/bin
-        cp -r ./ $out/app/
-        printf '#!/bin/sh\nexec ${lib.getExe deno} serve -A --cached-only %s/app/_fresh/server.js "$@"\n' \
-          "$out" > $out/bin/${name}
+
+        cp -r server.tsx app.tsx render.tsx manifest.ts client.tsx \
+          pages islands components util lib transit-api-client static \
+          node_modules \
+          $out/app/
+
+        mkdir -p $out/app/dist
+        cp -r dist/client $out/app/dist/
+
+        # Wrapper: run the server with bun, with cwd set to the app dir so
+        # relative paths (static/, dist/client, cache/) resolve correctly.
+        cat > $out/bin/${name} <<EOF
+        #!/bin/sh
+        cd $out/app
+        exec ${pkgs.bun}/bin/bun run server.tsx "\$@"
+        EOF
         chmod +x $out/bin/${name}
+
+        runHook postInstall
       '';
     };
   };

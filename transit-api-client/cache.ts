@@ -1,4 +1,4 @@
-import { DatabaseSync } from "node:sqlite";
+import { Database } from "bun:sqlite";
 
 // ---------- constants (exported for tests) ----------
 
@@ -10,6 +10,8 @@ export const BURST_WINDOW_S = 60;
 const COOLDOWN_DEFAULT_S = 60;
 
 // ---------- types ----------
+
+export type FetchLike = (url: URL, req?: RequestInit) => Promise<Response>;
 
 export type Freshness = "fresh" | "stale" | "unavailable";
 
@@ -30,20 +32,20 @@ type FetchRow = {
 
 // ---------- config ----------
 
-const CACHE_DIRECTORY = Deno.env.get("CACHE_DIRECTORY") ?? "cache";
+const CACHE_DIRECTORY = process.env.CACHE_DIRECTORY ?? "cache";
 const CACHE_DB = `${CACHE_DIRECTORY}/cache.sqlite3`;
-const NO_CACHE = !!Deno.env.get("NO_CACHE");
+const NO_CACHE = !!process.env.NO_CACHE;
 
 // ---------- module state ----------
 
-let db: DatabaseSync | undefined;
+let db: Database | undefined;
 let cooldownUntil = 0; // unix seconds
 let burstTimes: number[] = []; // unix seconds of recent real fetches
 const inFlight = new Map<string, Promise<void>>();
 
 // ---------- lifecycle ----------
 
-export function init(injectedDb?: DatabaseSync): void {
+export function init(injectedDb?: Database): void {
   if (!injectedDb) {
     // Production: close any previously open DB.
     db?.close();
@@ -62,24 +64,24 @@ export function init(injectedDb?: DatabaseSync): void {
     db = injectedDb;
   } else {
     console.log("cache:", "open db", CACHE_DB);
-    db = new DatabaseSync(CACHE_DB);
-    addEventListener("beforeunload", () => {
+    db = new Database(CACHE_DB);
+    process.on("exit", () => {
       close();
     });
-    Deno.addSignalListener("SIGTERM", () => {
+    process.on("SIGTERM", () => {
       close();
-      Deno.exit(128 + 15);
+      process.exit(128 + 15);
     });
-    Deno.addSignalListener("SIGINT", () => {
+    process.on("SIGINT", () => {
       close();
-      Deno.exit(128 + 2);
+      process.exit(128 + 2);
     });
   }
 
   // Recreate fetches if it has the old schema (no hard_expiry column).
-  const cols = db.prepare(
-    "SELECT name FROM pragma_table_info('fetches')",
-  ).all() as { name: string }[];
+  const cols = db
+    .prepare("SELECT name FROM pragma_table_info('fetches')")
+    .all() as { name: string }[];
   const hasHardExpiry = cols.some((c) => c.name === "hard_expiry");
   if (!hasHardExpiry) {
     db.exec("DROP TABLE IF EXISTS fetches;");
@@ -96,6 +98,10 @@ export function init(injectedDb?: DatabaseSync): void {
     CREATE TABLE IF NOT EXISTS api_calls_daily (
       day TEXT    PRIMARY KEY,
       n   INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS stop_names (
+      global_stop_id TEXT PRIMARY KEY,
+      name           TEXT NOT NULL
     );
   `);
 
@@ -123,9 +129,11 @@ export function _testReset(): void {
 
 function isBudgetExhausted(): boolean {
   if (!db) return false;
-  const rows = db.prepare(
-    "SELECT COALESCE(SUM(n), 0) AS spent FROM api_calls_daily WHERE day >= date('now', '-30 days')",
-  ).all() as [{ spent: number }];
+  const rows = db
+    .prepare(
+      "SELECT COALESCE(SUM(n), 0) AS spent FROM api_calls_daily WHERE day >= date('now', '-30 days')",
+    )
+    .all() as [{ spent: number }];
   return (rows[0]?.spent ?? 0) >= MONTHLY_STOP;
 }
 
@@ -147,22 +155,24 @@ function countCall(): void {
 
 function setCooldown(retryAfterHeader: string | null, nowSec: number): void {
   const parsed = retryAfterHeader ? parseInt(retryAfterHeader, 10) : NaN;
-  const delay = isNaN(parsed) ? COOLDOWN_DEFAULT_S : parsed;
+  const delay = Number.isNaN(parsed) ? COOLDOWN_DEFAULT_S : parsed;
   cooldownUntil = nowSec + delay;
   console.warn(
-    `cache: cooldown for ${delay}s (until ${
-      new Date(cooldownUntil * 1000).toISOString()
-    })`,
+    `cache: cooldown for ${delay}s (until ${new Date(
+      cooldownUntil * 1000,
+    ).toISOString()})`,
   );
 }
 
 function queryRow(urlStr: string): FetchRow | undefined {
   return (
-    (db
-      ?.prepare(
-        "SELECT url, response, fetched_at, soft_expiry, hard_expiry FROM fetches WHERE url = ?",
-      )
-      .all(urlStr) as FetchRow[] | undefined)?.[0] ?? undefined
+    (
+      db
+        ?.prepare(
+          "SELECT url, response, fetched_at, soft_expiry, hard_expiry FROM fetches WHERE url = ?",
+        )
+        .all(urlStr) as FetchRow[] | undefined
+    )?.[0] ?? undefined
   );
 }
 
@@ -181,7 +191,7 @@ export async function cacheFetch(
   softTtl: number,
   hardTtl: number,
   req: RequestInit = {},
-  opts: { _now?: number; _fetch?: typeof fetch } = {},
+  opts: { _now?: number; _fetch?: FetchLike } = {},
 ): Promise<CacheResult> {
   const nowSec = opts._now ?? Math.floor(Date.now() / 1000);
   const fetchImpl = opts._fetch ?? fetch;
@@ -289,4 +299,29 @@ export async function cacheFetch(
 
 export function cacheClear(): void {
   db?.prepare("DELETE FROM fetches").run();
+}
+
+// ---------- stop name resolution ----------
+
+/** Look up a cached stop name by its global_stop_id, or undefined if unknown. */
+export function getStopName(globalStopId: string): string | undefined {
+  const rows = db
+    ?.prepare("SELECT name FROM stop_names WHERE global_stop_id = ?")
+    .all(globalStopId) as { name: string }[] | undefined;
+  return rows?.[0]?.name;
+}
+
+/** Write-through upsert of id→name pairs learned from a nearby_stops response. */
+export function putStopNames(
+  stops: { global_stop_id: string; stop_name: string }[],
+): void {
+  if (!db || stops.length === 0) return;
+  const stmt = db.prepare(
+    "INSERT OR REPLACE INTO stop_names(global_stop_id, name) VALUES(?, ?)",
+  );
+  for (const s of stops) {
+    if (s.global_stop_id && s.stop_name) {
+      stmt.run(s.global_stop_id, s.stop_name);
+    }
+  }
 }

@@ -1,5 +1,5 @@
-import type { ComponentProps } from "preact";
 import { useSignal } from "@preact/signals";
+import type { ComponentProps } from "preact";
 
 interface SliderProps extends ComponentProps<"input"> {
   label: string;
@@ -18,7 +18,7 @@ export default function Slider(props: SliderProps) {
         type="range"
         {...props}
         value={v}
-        onChange={(e) => v.value = parseInt(e.currentTarget.value, 10)}
+        onChange={(e) => (v.value = parseInt(e.currentTarget.value, 10))}
         style="width: 100%"
       />
     </>
