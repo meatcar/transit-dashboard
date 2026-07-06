@@ -43,16 +43,20 @@
     '';
 
     dockerEntrypoint = pkgs.writeShellScriptBin "entrypoint" ''
-      ensure() {
-        $* || (echo "failed to run $1" >&2; exit 1)
-      }
+      ensure() { "$@" || { echo "failed: $1" >&2; exit 1; }; }
+
       ensure initDirs
-      ensure tailscaled --statedir "$TS_STATE_DIR"&
-      ensure tailscale up --authkey="$(cat "$TS_AUTHKEY__FILE" || echo "$TS_AUTHKEY")"
-      export TS_DOMAIN_NAME=$(tailscale status --json | jq -r .Self.DNSName[:-1])
-      ensure ${app}/bin/${name} &
-      # mkdir -p /app/public
-      # ensure static-web-server -p 8000 &
+      authkey="$(cat "$TS_AUTHKEY__FILE" 2>/dev/null || echo "$TS_AUTHKEY")"
+
+      if [ -z "$authkey" ] || [ "$authkey" = "CHANGEME" ]; then
+        echo "entrypoint: no TS_AUTHKEY set -> app-only mode on :8000 (tailscale/traefik disabled)" >&2
+        exec ${app}/bin/${name}
+      fi
+
+      tailscaled --statedir "$TS_STATE_DIR" &
+      ensure tailscale up --authkey="$authkey"
+      export TS_DOMAIN_NAME=$(tailscale status --json | jq -r '.Self.DNSName[:-1]')
+      ${app}/bin/${name} &
       PID=$!
       ensure traefik --configFile=${traefikStaticConfig} &
       wait $PID

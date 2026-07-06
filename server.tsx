@@ -33,7 +33,7 @@ function parseN(raw: string | null): number {
   return Math.min(Math.max(n, 1), 10);
 }
 
-const app = new Hono();
+export const app = new Hono();
 
 // Static assets: built client bundle, then the hand-authored static/ tree.
 // serveStatic falls through to the next handler when no file matches.
