@@ -34,7 +34,9 @@
 
         mkdir -p $out/app $out/bin
 
-        cp -r server.tsx app.tsx render.tsx manifest.ts client.tsx \
+        # tsconfig.json is required at runtime too: Bun reads jsxImportSource
+        # (preact) from it when transpiling .tsx, else it defaults to React.
+        cp -r server.tsx app.tsx render.tsx manifest.ts client.tsx tsconfig.json \
           pages islands components util lib transit-api-client static \
           node_modules \
           $out/app/
@@ -47,6 +49,7 @@
         cat > $out/bin/${name} <<EOF
         #!/bin/sh
         cd $out/app
+        export NODE_ENV=production
         exec ${pkgs.bun}/bin/bun run server.tsx "\$@"
         EOF
         chmod +x $out/bin/${name}
