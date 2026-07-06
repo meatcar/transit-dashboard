@@ -27,5 +27,8 @@ image:
 smoke:
     bash scripts/container-smoke.sh
 
+tailnet-test:
+    nix build .#checks.x86_64-linux.tailnet-integration -L
+
 healthcheck url:
     bash scripts/healthcheck.sh {{ url }}

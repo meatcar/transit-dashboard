@@ -54,7 +54,13 @@
       fi
 
       tailscaled --statedir "$TS_STATE_DIR" &
-      ensure tailscale up --authkey="$authkey"
+      # TS_LOGIN_SERVER points tailscale at a self-hosted control plane
+      # (e.g. headscale for integration tests); empty = real tailscale.
+      up_args="--authkey=$authkey"
+      if [ -n "$TS_LOGIN_SERVER" ]; then
+        up_args="$up_args --login-server=$TS_LOGIN_SERVER"
+      fi
+      ensure tailscale up $up_args
       export TS_DOMAIN_NAME=$(tailscale status --json | jq -r '.Self.DNSName[:-1]')
       ${app}/bin/${name} &
       PID=$!

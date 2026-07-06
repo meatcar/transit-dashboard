@@ -43,12 +43,37 @@ Testing is layered, from fast/hermetic to full end-to-end:
 | 4. Package build+run | Nix-built binary starts and serves | `just pkg` |
 | 5. Image build | Docker image builds via Nix | `just image` |
 | 6. Container boot smoke | Image boots in Docker and responds | `just smoke` (`scripts/container-smoke.sh`) |
-| 7. Full stack (tailscale+traefik+TLS) | End-to-end through the deployed tunnel | not run in CI; verified post-deploy |
+| 7. Tailnet integration | Container joins a real tailnet control plane and is reachable over it | `just tailnet-test` (`nix build .#checks.x86_64-linux.tailnet-integration`) |
+| 8. Full stack (tailscale+traefik+TLS) | End-to-end through the deployed tunnel, real certs | not run in CI; verified post-deploy |
 
 `just check` runs layers 1-3 (typecheck, lint, test). `just test` runs `bun test`
-(layers 2-3) directly. CI runs layers 1-6 on every push and pull request. Layer
-7 isn't reproducible in CI (it needs a real Tailscale identity), so it's
-verified after deploy with `scripts/healthcheck.sh <tailnet-url>`.
+(layers 2-3) directly. CI runs layers 1-7 on every push and pull request. Layer
+8 isn't reproducible in CI (it needs a real Tailscale identity and Let's
+Encrypt), so it's verified after deploy with `scripts/healthcheck.sh <tailnet-url>`.
+
+### Layer 7: tailnet integration test
+
+`nix/tests/tailnet.nix` is a [NixOS VM test](https://nix.dev/tutorials/nixos/integration-testing-using-virtual-machines.html)
+(exposed as the flake check `checks.<system>.tailnet-integration`), run with
+`just tailnet-test` or `nix build .#checks.x86_64-linux.tailnet-integration -L`.
+It boots two real NixOS VM nodes — a `server` running a throwaway
+[headscale](https://headscale.net/) (self-hosted Tailscale control plane)
+that also joins its own tailnet as a peer, and an `app` node running the
+built app container under `podman` — with no real Tailscale account needed.
+It proves:
+
+- `tailscaled` starts in the container and `tailscale up --login-server=...`
+  joins the headscale control plane
+- the node receives a MagicDNS name and the entrypoint's `TS_DOMAIN_NAME`
+  extraction (used to configure Traefik's routing rule) picks it up correctly
+- the app is reachable on port 8000 from the independent peer node, over the
+  tailnet, by its tailnet IP
+
+It also asserts Traefik is up and issues an HTTP→HTTPS redirect on `:80`. It
+does **not** attempt to validate a real TLS certificate: headscale only
+partially implements the endpoints `tailscaled` needs for genuine `*.ts.net`
+certificate issuance, so that piece (layer 8) stays a post-deploy concern
+covered by `scripts/healthcheck.sh`.
 
 ## Deployment
 

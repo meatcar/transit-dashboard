@@ -44,3 +44,13 @@ jobs:
       - uses: DeterminateSystems/magic-nix-cache-action@main
       - name: Run container smoke test
         run: bash scripts/container-smoke.sh
+
+  tailnet-integration:
+    name: tailnet-integration (headscale join + peer reachability)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - name: Run tailnet integration test
+        run: nix build .#checks.x86_64-linux.tailnet-integration -L

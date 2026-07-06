@@ -21,6 +21,7 @@
         # flake modules
         ./nix/package.nix
         ./nix/docker.nix
+        ./nix/tests.nix
       ];
       perSystem =
         {
