@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    name: checks (typecheck, lint, unit + http tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - name: Run checks
+        run: nix develop --command bash -c "bun install --frozen-lockfile && just check"
+
+  nix-build:
+    name: nix-build (package + docker image)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - name: Build package
+        run: nix build .#transit-dashboard
+      - name: Run + smoke test binary
+        run: |
+          CACHE_DIRECTORY="$(mktemp -d)" PORT=8000 ./result/bin/transit-dashboard &
+          pid=$!
+          sleep 2
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/)
+          kill "$pid"
+          test "$code" = 200
+      - name: Build docker image
+        run: nix build .#dockerImage
+
+  container-smoke:
+    name: container-smoke (docker boot + curl)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+      - name: Run container smoke test
+        run: bash scripts/container-smoke.sh

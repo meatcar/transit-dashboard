@@ -34,6 +34,8 @@
             buildInputs = with pkgs; [
               bun
               biome
+              just
+              podman
             ];
           };
           packages.default = self'.packages.transit-dashboard;
