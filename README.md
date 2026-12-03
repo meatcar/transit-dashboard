@@ -35,16 +35,16 @@ Transit API. It is in no way affiliated with the Transit App/team.
 
 Testing is layered, from fast/hermetic to full end-to-end:
 
-| Layer | Checks | Command |
-| --- | --- | --- |
-| 1. Static | Type errors, lint/format issues | `bunx tsc --noEmit`, `biome check .` |
-| 2. Unit | Cache and board logic | `bun test` |
-| 3. HTTP integration | Server routes, hermetic via Hono `app.request()` (`NO_CACHE=1`) | `bun test` (`server_test.ts`) |
-| 4. Package build+run | Nix-built binary starts and serves | `just pkg` |
-| 5. Image build | Docker image builds via Nix | `just image` |
-| 6. Container boot smoke | Image boots in Docker and responds | `just smoke` (`scripts/container-smoke.sh`) |
-| 7. Tailnet integration | Container joins a real tailnet control plane and is reachable over it | `just tailnet-test` (`nix build .#checks.x86_64-linux.tailnet-integration`) |
-| 8. Full stack (tailscale+traefik+TLS) | End-to-end through the deployed tunnel, real certs | not run in CI; verified post-deploy |
+| Layer                                 | Checks                                                                | Command                                                                     |
+| ------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1. Static                             | Type errors, lint/format issues                                       | `bunx tsc --noEmit`, `biome check .`                                        |
+| 2. Unit                               | Cache and board logic                                                 | `bun test`                                                                  |
+| 3. HTTP integration                   | Server routes, hermetic via Hono `app.request()` (`NO_CACHE=1`)       | `bun test` (`server_test.ts`)                                               |
+| 4. Package build+run                  | Nix-built binary starts and serves                                    | `just pkg`                                                                  |
+| 5. Image build                        | Docker image builds via Nix                                           | `just image`                                                                |
+| 6. Container boot smoke               | Image boots in Docker and responds                                    | `just smoke` (`scripts/container-smoke.sh`)                                 |
+| 7. Tailnet integration                | Container joins a real tailnet control plane and is reachable over it | `just tailnet-test` (`nix build .#checks.x86_64-linux.tailnet-integration`) |
+| 8. Full stack (tailscale+traefik+TLS) | End-to-end through the deployed tunnel, real certs                    | not run in CI; verified post-deploy                                         |
 
 `just check` runs layers 1-3 (typecheck, lint, test). `just test` runs `bun test`
 (layers 2-3) directly. CI runs layers 1-7 on every push and pull request. Layer
