@@ -77,7 +77,6 @@
           "PATH=${lib.strings.makeSearchPath "bin" (["/"] ++ deps)}"
           "TS_AUTHKEY=CHANGEME"
           "TS_STATE_DIR=/var/lib/tailscale"
-          "DENO_DIR=${app}/app/deno_cache"
           "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
         ];
         WorkingDir = "/app";

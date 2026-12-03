@@ -4,8 +4,6 @@
   inputs = {
     flake-parts.url = "github:hercules-ci/flake-parts";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
-    nix-deno.url = "github:nekowinston/nix-deno";
-    nix-deno.inputs.nixpkgs.follows = "nixpkgs";
     nix2container.url = "github:nlewo/nix2container";
   };
 
@@ -31,10 +29,7 @@
         {
           devShells.default = pkgs.mkShell {
             inherit (self'.packages.default) name;
-            buildInputs = with pkgs; [
-              deno
-              nvfetcher
-            ];
+            buildInputs = [ pkgs.deno ];
             shellHook = ''
               deno task
             '';

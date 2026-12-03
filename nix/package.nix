@@ -1,53 +1,70 @@
-{inputs, ...}: {
+{
   perSystem = {
     pkgs,
-    system,
+    lib,
     ...
   }: let
     name = "transit-dashboard";
-  in {
-    _module.args.pkgs = import inputs.nixpkgs {
-      inherit system;
-      overlays = [inputs.nix-deno.overlays.default];
-    };
-    packages.${name} = let
-      nvfetcher = pkgs.callPackage ../_sources/generated.nix {};
-      esbuild = nvfetcher."esbuild-${system}";
-      deno = pkgs.deno;
-    in
-      pkgs.denoPlatform.mkDenoDerivation {
-        # loosely based on mkDenoPackage
-        inherit name;
-        version = "0.1.0";
+    inherit (pkgs) deno jq;
+    inherit (pkgs.stdenv.hostPlatform.node) platform arch;
 
-        runtimeInputs = [deno];
-
-        src = ./..;
-
-        # Fresh 2 uses Vite which calls esbuild internally; supply the
-        # pre-fetched native binary so the sandbox build doesn't need network.
-        env.ESBUILD_BINARY_PATH = "${esbuild.src}/bin/esbuild";
-
-        # Unused by the overridden installPhase but required by mkDenoDerivation.
-        binaryName = "main.ts";
-
-        buildPhase = ''
-          mkdir -p cache
-          deno task build
-        '';
-
-        installPhase = ''
-          mkdir -p $out/app $out/bin
-          # Copy source tree (includes _fresh/ built by vite in buildPhase).
-          cp -r ./ $out/app/
-          # Copy the Deno module cache populated by mkDenoDerivation.
-          cp -r "$TMPDIR"/deno_cache $out/app/
-
-          # Wrapper script: run the pre-built Fresh 2 server artifact.
-          printf '#!/bin/sh\nDENO_DIR=%s/app/deno_cache exec ${deno}/bin/deno serve -A --cached-only %s/app/_fresh/server.js "$@"\n' \
-            "$out" "$out" > $out/bin/${name}
-          chmod +x $out/bin/${name}
-        '';
+    denoDeps = pkgs.stdenvNoCC.mkDerivation {
+      name = "${name}-deno-deps";
+      src = lib.fileset.toSource {
+        root = ./..;
+        fileset = lib.fileset.unions [
+          ../deno.json
+          ../deno.lock
+          (lib.fileset.fileFilter (f: f.hasExt "ts" || f.hasExt "tsx") ./..)
+        ];
       };
+      nativeBuildInputs = [deno jq];
+      buildPhase = ''
+        export DENO_DIR="$TMPDIR/deno_dir"
+        bash ${./vendor-deno-deps.sh} ${platform} ${arch}
+      '';
+      installPhase = ''
+        mkdir $out
+        cp -r vendor node_modules $out/
+      '';
+      dontFixup = true;
+      outputHashMode = "recursive";
+      # NOTE: npm deps differ per platform. Update all after deno.lock or import changes.
+      outputHash =
+        {
+          linux-x64 = "sha256-BHvp0aDSD8i05W2siyoFXC7azuxaDW3EkeQKEy4JHJc=";
+          linux-arm64 = "sha256-1Bs6mxI1b4JyzlLcvb2HRaCpCEc1q6u24p9MFAUy4ZU=";
+          darwin-arm64 = "sha256-HIJLRZ6+QAfyDFb6aSa9beNYvpvt6qrKrnUMV/RSPl4=";
+        }
+        ."${platform}-${arch}";
+    };
+  in {
+    packages.${name} = pkgs.stdenvNoCC.mkDerivation {
+      inherit name;
+      version = "0.1.0";
+      src = ./..;
+      nativeBuildInputs = [deno jq];
+
+      configurePhase = ''
+        cp -r ${denoDeps}/{vendor,node_modules} .
+        chmod -R u+w vendor node_modules
+        jq '.vendor = true | .nodeModulesDir = "manual"' deno.json > deno.json.tmp
+        mv deno.json.tmp deno.json
+      '';
+
+      buildPhase = ''
+        export DENO_DIR="$TMPDIR/deno_dir"
+        mkdir -p cache
+        deno task build
+      '';
+
+      installPhase = ''
+        mkdir -p $out/app $out/bin
+        cp -r ./ $out/app/
+        printf '#!/bin/sh\nexec ${lib.getExe deno} serve -A --cached-only %s/app/_fresh/server.js "$@"\n' \
+          "$out" > $out/bin/${name}
+        chmod +x $out/bin/${name}
+      '';
+    };
   };
 }

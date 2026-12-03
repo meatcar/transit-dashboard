@@ -8,7 +8,7 @@
     "preview": "deno serve -A --env-file=.env _fresh/server.js",
     "gen-schema": "deno run -A -r npm:openapi-typescript-codegen --input ./transit-api-client/openapi-schema-v3.0.0.json --output ./transit-api-client/schema/",
     "clean-schema": "find transit-api-client/schema/ -type f | xargs sed -i -E \"s/^((ex|im)port .+ from '.+)';$/\\1.ts';/\"",
-    "update": "deno run -Ar jsr:@fresh/update && nvfetcher"
+    "update": "deno run -Ar jsr:@fresh/update"
   },
   "lint": {
     "rules": {
@@ -24,7 +24,6 @@
   "exclude": [
     "**/_fresh/**",
     "**/node_modules/**",
-    "_sources/",
     "transit-api-client/schema/"
   ],
   "imports": {

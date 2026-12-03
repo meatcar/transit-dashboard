@@ -18,26 +18,6 @@
         "type": "github"
       }
     },
-    "nix-deno": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1748076591,
-        "narHash": "sha256-zfcYlOBYGfp4uxPC9ctaWf37bjZagbQ0pw7mqgTqfBI=",
-        "owner": "nekowinston",
-        "repo": "nix-deno",
-        "rev": "0b22de7dd34c7d7c7cd46cedee0b65592dc57d3e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nekowinston",
-        "repo": "nix-deno",
-        "type": "github"
-      }
-    },
     "nix2container": {
       "inputs": {
         "nixpkgs": "nixpkgs"
@@ -105,7 +85,6 @@
     "root": {
       "inputs": {
         "flake-parts": "flake-parts",
-        "nix-deno": "nix-deno",
         "nix2container": "nix2container",
         "nixpkgs": "nixpkgs_2"
       }
